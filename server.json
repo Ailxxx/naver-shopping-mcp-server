@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kordatafeed/naver-shopping-mcp",
+  "title": "KorDataFeed Naver Shopping MCP Server",
+  "description": "Real-time South Korea Naver Shopping MCP server: search rankings (ad vs organic), cross-marketplace price parity (Coupang/11st/Gmarket/SSG), SmartStore/BrandStore exact per-variant stock, 7-tier NPay net effective price, and hidden mega coupons.",
+  "version": "1.0.0",
+  "websiteUrl": "https://kordatafeed.com",
+  "repository": {
+    "url": "https://github.com/Ailxxx/naver-shopping-mcp-server",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.kordatafeed.com/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "KorDataFeed API Key (kdf_live_...). Claim 30 free trial credits at https://api.kordatafeed.com/app/ or contact Telegram @shopee_naver_api / data@kordatafeed.com.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
