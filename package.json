@@ -1,0 +1,32 @@
+{
+  "name": "@kordatafeed/naver-shopping-mcp-server",
+  "version": "1.0.0",
+  "description": "Remote Streamable HTTP & zero-dependency Stdio bridge MCP Server for real-time South Korea Naver Shopping search, cross-marketplace price parity, SmartStore per-variant stock, 7-tier NPay rebates, and hidden mega coupons.",
+  "type": "module",
+  "main": "src/stdio-proxy.mjs",
+  "bin": {
+    "kordatafeed-naver-mcp": "src/stdio-proxy.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "naver",
+    "naver-shopping",
+    "smartstore",
+    "korea-ecommerce",
+    "coupang",
+    "price-monitoring",
+    "npay",
+    "kordatafeed"
+  ],
+  "homepage": "https://kordatafeed.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ailxxx/naver-shopping-mcp-server.git"
+  },
+  "license": "MIT",
+  "author": "KorDataFeed <data@kordatafeed.com>"
+}
