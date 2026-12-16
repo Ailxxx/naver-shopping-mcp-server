@@ -1,0 +1,22 @@
+# Smithery.ai Remote MCP Server Manifest
+# Docs: https://smithery.ai/docs
+startCommand:
+  type: http
+  url: https://api.kordatafeed.com/mcp
+
+configSchema:
+  type: object
+  required:
+    - KORDATAFEED_API_KEY
+  properties:
+    KORDATAFEED_API_KEY:
+      type: string
+      title: "KorDataFeed API Key"
+      description: >-
+        Your KorDataFeed API Key (kdf_live_...). Passed via HTTP header 'X-API-Key'
+        or 'Authorization: Bearer <key>'. Get 30 free trial credits instantly at
+        https://api.kordatafeed.com/app/ or contact Telegram @shopee_naver_api /
+        data@kordatafeed.com for high-volume plans.
+
+exampleConfig:
+  KORDATAFEED_API_KEY: "kdf_live_replace_with_your_key"
