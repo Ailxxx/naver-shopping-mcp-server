@@ -1,5 +1,7 @@
 # KorDataFeed Naver Shopping MCP Server
 
+> 🌐 **Language**: **English** | [**简体中文文档 (README_ZH.md)**](./README_ZH.md)
+
 [![Glama MCP Server](https://glama.ai/mcp/servers/@Ailxxx/naver-shopping-mcp-server/badge)](https://glama.ai/mcp/servers/@Ailxxx/naver-shopping-mcp-server)
 [![Official MCP Registry](https://img.shields.io/badge/Official_MCP_Registry-active-0ea5e9.svg)](https://registry.modelcontextprotocol.io/v0/servers?search=naver-shopping-mcp-server)
 [![MCP Protocol](https://img.shields.io/badge/MCP-2025--03--26-blue.svg)](https://modelcontextprotocol.io)
