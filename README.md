@@ -16,12 +16,37 @@ Connect **Cursor, Claude Desktop, Cline, n8n, Windsurf, VS Code Copilot, Claude 
 | Quick Links | URL / Contact |
 | --- | --- |
 | **Official Website** | **[https://kordatafeed.com](https://kordatafeed.com)** |
-| **Self-Serve API & Portal** | **[https://api.kordatafeed.com](https://api.kordatafeed.com)** ([30 Free Trial Credits Dashboard](https://api.kordatafeed.com/app/)) |
+| **Self-Serve API & Portal** | **[https://api.kordatafeed.com](https://api.kordatafeed.com)** ([30 Free Trial Credits Dashboard](https://api.kordatafeed.com/app/?mode=register&tab=api&lang=en)) |
 | **Remote MCP Endpoint (`streamable-http`)** | `https://api.kordatafeed.com/mcp` |
 | **Official MCP Registry ID** | [`io.github.Ailxxx/naver-shopping-mcp-server`](https://registry.modelcontextprotocol.io/v0/servers?search=naver-shopping-mcp-server) |
 | **Glama MCP Connector** | [glama.ai/mcp/connectors/io.github.Ailxxx/naver-shopping-mcp-server](https://glama.ai/mcp/connectors/io.github.Ailxxx/naver-shopping-mcp-server) |
 | **Glama MCP Directory** | [glama.ai/mcp/servers/@Ailxxx/naver-shopping-mcp-server](https://glama.ai/mcp/servers/@Ailxxx/naver-shopping-mcp-server) |
 | **Enterprise / Wholesale Direct** | Email **[`data@kordatafeed.com`](mailto:data@kordatafeed.com)** \| Telegram **[`@shopee_naver_api`](https://t.me/shopee_naver_api)** |
+
+---
+
+<!-- KDF_LIVE_BENCHMARK_START -->
+## Live Benchmark & Quick Try (2026-07-31 Naver API Sunset Ready)
+
+> **2026-07-31 Naver Official Shopping Open API (`shop.json`) Sunset Notice:** Naver's legacy Shopping Search Open API shuts down permanently on **July 31, 2026**. **KorDataFeed** is unaffected and provides a zero-downtime drop-in replacement (organic vs. `is_ad` ranking, no 1,000-item cap, plus full SmartStore/BrandStore depth).
+
+### Live Blind Benchmark (`brand.naver.com` Production SKUs)
+
+Tested head-to-head on identical live BrandStore SKUs ([`dailylike/5304266139`](https://brand.naver.com/dailylike/products/5304266139) & [`popofancy/11314548029`](https://brand.naver.com/popofancy/products/11314548029)):
+
+| Production Capability | KorDataFeed (Live Verified) | Common Naver Scrapers (Blind-Tested) |
+| :--- | :--- | :--- |
+| **210-Option Variant Stock (`dailylike`)** | **210 / 210 exact child SKUs** (`177` in stock, per-option `stock_quantity` & `addon_price_krw`) | **0 / 5 returned variants** (`options: null`, coarse total only, or `HTTP 404` on `brand.naver.com`) |
+| **Hidden `알림받기` Voucher (`popofancy`)** | **Captured** (`TALK_FRIEND` 3% downloadable coupon, `20,000 KRW` min spend, `policy_no`, expiry) | **4 / 5 missed** hidden follower coupons (empty store data, missing fields, or `HTTP 404`) |
+| **7-Tier NPay Net Price & Raw JSON** | **Full 7-tier NPay waterfall** (`12,900 -> 10,815 KRW` net) + **`include_raw=true`** unmodified JSON (`0` surcharge) | Missing NPay tiers / sticker price only; no unmodified raw upstream JSON passthrough |
+| **Billing & Reliability** | **Charge only on `HTTP 200`** (auto-refund on failure · `180s` cache `0` cost · `$0` Direct API start fee) | High start fees (`$0.005/run`), `$4.99-$10/1K` stacked surcharges, or `65.6%` 30-day success / timeouts |
+
+### Quick Try & Instant Onboarding
+
+- 🚀 **Direct REST API (30 Free Trial Credits · Zero Start Fee):** [https://api.kordatafeed.com/app/?mode=register&tab=api&lang=en](https://api.kordatafeed.com/app/?mode=register&tab=api&lang=en)
+- 💳 **Pay-Per-Event on Apify (`$2.99–$3.99/1K`, `$0.0005` flat start — 10x lower than `$0.005/GB` actors):** [https://apify.com/kordatafeed](https://apify.com/kordatafeed)
+- 💬 **100K–1M+ QPD Volume Pricing / 5-Sec Raw JSON Proof (Send 1 SKU URL):** Telegram [`@shopee_naver_api`](https://t.me/shopee_naver_api) | Email [`data@kordatafeed.com`](mailto:data@kordatafeed.com)
+<!-- KDF_LIVE_BENCHMARK_END -->
 
 ---
 
@@ -57,7 +82,7 @@ All 5 tools are live on `https://api.kordatafeed.com/mcp` (`protocolVersion: 202
 ## Quick Start: One-Click `streamable-http` Configurations
 
 ### Step 1 — Claim 30 Free Trial Credits
-1. Sign up instantly at **[https://api.kordatafeed.com/app/](https://api.kordatafeed.com/app/)** (30 free trial credits included immediately, no card required).
+1. Sign up instantly at **[https://api.kordatafeed.com/app/?mode=register&tab=api&lang=en](https://api.kordatafeed.com/app/?mode=register&tab=api&lang=en)** (30 free trial credits included immediately, no card required).
 2. Copy your API key (`kdf_live_...`) from the self-serve dashboard at **[https://api.kordatafeed.com](https://api.kordatafeed.com)**.
 3. Need high-QPS throughput, wholesale credit bundles, or daily Parquet feeds? Contact **[`data@kordatafeed.com`](mailto:data@kordatafeed.com)** or Telegram **[`@shopee_naver_api`](https://t.me/shopee_naver_api)**.
 
