@@ -1,0 +1,412 @@
+{
+  "name": "KorDataFeed - Naver SmartStore 210+ SKU Stock & 7-Tier NPay Net Price Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## KorDataFeed — Naver SmartStore 210+ SKU Stock & 7-Tier NPay Monitor\n\nHourly zero-maintenance monitor for **Naver SmartStore (3P)** and **BrandStore (1P)** products — built as a drop-in automation ahead of the **Naver `shop.json` 2026-07-31 sunset**.\n\n### Quick Setup (2 Minutes)\n1. **Get 30 Free Trial Credits (No Card Required)**\n   Sign up & issue your API key at **https://api.kordatafeed.com** (`https://api.kordatafeed.com/app/`).\n2. **Edit `Monitor Config` Node**\n   - Replace `YOUR_KORDATAFEED_API_KEY` with your live key (`kdf_live_...`)\n   - Set `product_url` to any SmartStore / BrandStore product URL\n   - Adjust `low_stock_threshold`, `target_net_price_krw`, `price_change_alert_pct`, and `telegram_chat_id`\n3. **Connect Downstream Credentials**\n   - **Google Sheets**: Select your OAuth2 credential & replace `YOUR_GOOGLE_SHEET_ID` (columns auto-mapped)\n   - **Telegram Bot**: Select your Bot API credential (get Chat ID via `@userinfobot`)\n4. **Activate Workflow** — Runs every hour! Uses 1-hop `channel_uid` chaining (2 credits/run total; 180s cache hits cost 0 credits; upstream errors auto-refund).\n\n### High-Volume / 1M+ QPD Enterprise Channel\nNeed 100K–10M+ calls/day, dedicated Korea QPS pools, Coupang parity, or daily 50M+ SKU Zstd Parquet feeds?\n- **Website**: https://kordatafeed.com\n- **API Portal**: https://api.kordatafeed.com\n- **Enterprise Email**: `data@kordatafeed.com`\n- **Direct Telegram Desk**: `@shopee_naver_api` (https://t.me/shopee_naver_api)",
+        "height": 580,
+        "width": 520,
+        "color": 1
+      },
+      "id": "kdf-sticky-guide-0001",
+      "name": "Setup Guide & Free Trial Key",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "kdf-schedule-trigger-0002",
+      "name": "Schedule Trigger (Hourly)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-api-key",
+              "name": "kordatafeed_api_key",
+              "value": "YOUR_KORDATAFEED_API_KEY",
+              "type": "string"
+            },
+            {
+              "id": "cfg-product-url",
+              "name": "product_url",
+              "value": "https://brand.naver.com/dailylike/products/5304266139",
+              "type": "string"
+            },
+            {
+              "id": "cfg-low-stock",
+              "name": "low_stock_threshold",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "cfg-target-net-price",
+              "name": "target_net_price_krw",
+              "value": 11000,
+              "type": "number"
+            },
+            {
+              "id": "cfg-price-change-pct",
+              "name": "price_change_alert_pct",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-tg-chat-id",
+              "name": "telegram_chat_id",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "kdf-monitor-config-0003",
+      "name": "Monitor Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        120
+      ],
+      "notes": "Replace YOUR_KORDATAFEED_API_KEY (claim 30 free trial credits at https://api.kordatafeed.com/app/) and YOUR_TELEGRAM_CHAT_ID before activating."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kordatafeed.com/api/v1/naver/detail",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $json.kordatafeed_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.product_url, fresh: false, include_raw: false }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "kdf-http-detail-0004",
+      "name": "HTTP Request 1 - Naver Detail (210+ SKU Stock)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        120
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "notes": "1 credit/SKU (HTTP 200 only; auto-refund on upstream error). Returns exact 210+ option stock + channel_uid & category_id for 1-hop /benefits lookup."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kordatafeed.com/api/v1/naver/benefits",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $('Monitor Config').first().json.kordatafeed_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $('Monitor Config').first().json.product_url, channel_uid: $json.data.channel_uid, category_id: $json.data.category_id, sale_price: $json.data.sale_price_krw, auto_resolve_channel: true, fresh: false, include_raw: false }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "kdf-http-benefits-0005",
+      "name": "HTTP Request 2 - Naver Benefits (7-Tier NPay)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        120
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "notes": "1 credit/SKU. Reuses channel_uid, category_id, and sale_price_krw from Step 1 for 1-hop 7-tier NPay net effective price calculation."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Merge KorDataFeed /detail (210+ option stock) + /benefits (7-tier NPay net price)\nconst cfg = $('Monitor Config').first().json;\nconst detailResp = $('HTTP Request 1 - Naver Detail (210+ SKU Stock)').first().json || {};\nconst benefitsResp = $input.first().json || {};\n\nconst detail = detailResp.data || {};\nconst benefits = benefitsResp.data || {};\n\nconst productId = String(detail.product_id || benefits.product_id || 'unknown');\nconst title = String(detail.title || 'Unknown Naver SKU');\nconst storeName = String(detail.store_name || detail.store_slug || 'Unknown Store');\nconst productUrl = String(detail.product_url || cfg.product_url || '');\n\nconst listPriceKrw = Number(detail.list_price_krw ?? 0);\nconst salePriceKrw = Number(detail.sale_price_krw ?? benefits.sale_price_krw ?? 0);\nconst regularCouponKrw = Number(benefits.regular_coupon_krw ?? 0);\nconst totalExpectedPointsKrw = Number(benefits.total_expected_point_krw ?? benefits.npay_points_total_krw ?? 0);\nconst totalConfirmedPointsKrw = Number(benefits.total_confirmed_point_krw ?? 0);\nconst npayTiers = benefits.npay_tiers || {};\n\nconst netEffectivePriceKrw = Number(\n  benefits.net_effective_price_krw ?? Math.max(0, salePriceKrw - regularCouponKrw - totalExpectedPointsKrw)\n);\n\nconst totalStock = Number(detail.total_stock ?? 0);\nconst variants = Array.isArray(detail.variants) ? detail.variants : [];\nconst variantTotalCount = Number(detail.variant_total_count ?? variants.length);\nconst variantInStockCount = Number(\n  detail.variant_in_stock_count ?? variants.filter(v => v.in_stock && Number(v.stock_quantity || 0) > 0).length\n);\n\nconst lowStockThreshold = Number(cfg.low_stock_threshold ?? 10);\nconst targetNetPriceKrw = Number(cfg.target_net_price_krw ?? 0);\nconst priceChangeAlertPct = Number(cfg.price_change_alert_pct ?? 5);\n\nconst outOfStockVariants = variants.filter(v => !v.in_stock || Number(v.stock_quantity || 0) <= 0);\nconst lowStockVariants = variants.filter(v => {\n  const qty = Number(v.stock_quantity || 0);\n  return v.in_stock && qty > 0 && qty <= lowStockThreshold;\n});\n\n// Track cross-hour net price & stock delta via n8n workflow static data\nconst staticData = $getWorkflowStaticData('global');\nstaticData.snapshots = staticData.snapshots || {};\nconst prev = staticData.snapshots[productId] || null;\n\nconst prevNetPriceKrw = prev ? Number(prev.net_effective_price_krw) : null;\nconst prevTotalStock = prev ? Number(prev.total_stock) : null;\n\nconst netPriceDeltaKrw = prevNetPriceKrw !== null ? (netEffectivePriceKrw - prevNetPriceKrw) : 0;\nconst netPriceChangePct = (prevNetPriceKrw && prevNetPriceKrw > 0)\n  ? Number(((netPriceDeltaKrw / prevNetPriceKrw) * 100).toFixed(2))\n  : 0;\nconst stockDelta = prevTotalStock !== null ? (totalStock - prevTotalStock) : 0;\n\n// Persist latest snapshot for next hourly comparison\nstaticData.snapshots[productId] = {\n  net_effective_price_krw: netEffectivePriceKrw,\n  total_stock: totalStock,\n  captured_at: new Date().toISOString(),\n};\n\n// Evaluate alert conditions\nconst alertReasons = [];\nif (totalStock <= lowStockThreshold) {\n  alertReasons.push(`Total stock critical (${totalStock} <= ${lowStockThreshold})`);\n}\nif (lowStockVariants.length > 0) {\n  alertReasons.push(`${lowStockVariants.length} option(s) low stock (<= ${lowStockThreshold})`);\n}\nif (outOfStockVariants.length > 0) {\n  alertReasons.push(`${outOfStockVariants.length}/${variantTotalCount} option(s) out of stock`);\n}\nif (targetNetPriceKrw > 0 && netEffectivePriceKrw > 0 && netEffectivePriceKrw <= targetNetPriceKrw) {\n  alertReasons.push(`Net price hit target (₩${netEffectivePriceKrw.toLocaleString('en-US')} <= ₩${targetNetPriceKrw.toLocaleString('en-US')})`);\n}\nif (prevNetPriceKrw !== null && Math.abs(netPriceChangePct) >= priceChangeAlertPct) {\n  const dir = netPriceDeltaKrw < 0 ? 'DROP' : 'SPIKE';\n  alertReasons.push(`Net price ${dir} ${netPriceChangePct}% (${netPriceDeltaKrw >= 0 ? '+' : ''}₩${netPriceDeltaKrw.toLocaleString('en-US')})`);\n}\n\nconst shouldAlert = alertReasons.length > 0;\nconst effectiveTotalSubsidyPct = listPriceKrw > 0\n  ? Number((((listPriceKrw - netEffectivePriceKrw) / listPriceKrw) * 100).toFixed(2))\n  : 0;\n\nconst lowStockSummary = lowStockVariants\n  .slice(0, 10)\n  .map(v => `${v.name} (qty: ${v.stock_quantity})`)\n  .join('; ');\n\nconst oosSummary = outOfStockVariants\n  .slice(0, 10)\n  .map(v => v.name)\n  .join('; ');\n\nconst escHtml = (s) => String(s || '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;');\n\nconst fmtKrw = (n) => `₩${Number(n || 0).toLocaleString('en-US')}`;\n\nconst telegramLines = [\n  `<b>🚨 Naver SKU Stock &amp; NPay Monitor Alert</b>`,\n  `<b>Product:</b> ${escHtml(title)}`,\n  `<b>Store:</b> ${escHtml(storeName)} | <b>ID:</b> <code>${escHtml(productId)}</code>`,\n  ``,\n  `<b>💰 7-Tier NPay Net Checkout Price</b>`,\n  `• List → Sale: ${fmtKrw(listPriceKrw)} → <b>${fmtKrw(salePriceKrw)}</b>`,\n  `• Regular Coupon: -${fmtKrw(regularCouponKrw)}`,\n  `• 7-Tier NPay Points: -${fmtKrw(totalExpectedPointsKrw)} (Base ${fmtKrw(npayTiers.base)}, PayMoney ${fmtKrw(npayTiers.paymoney)}, Bankbook ${fmtKrw(npayTiers.bankbook)}, Plus ${fmtKrw(npayTiers.membership)}, PLCC ${fmtKrw(npayTiers.plcc_card)}, Review ${fmtKrw(Number(npayTiers.review_text || 0) + Number(npayTiers.review_photo || 0))})`,\n  `• <b>Net Effective Price: ${fmtKrw(netEffectivePriceKrw)}</b> (${effectiveTotalSubsidyPct}% off MSRP${prevNetPriceKrw !== null ? `, Δ ${netPriceDeltaKrw >= 0 ? '+' : ''}${fmtKrw(netPriceDeltaKrw)} / ${netPriceChangePct}%` : ''})`,\n  ``,\n  `<b>📦 Option-Level Inventory (${variantInStockCount}/${variantTotalCount} in stock)</b>`,\n  `• Total Stock: <b>${totalStock.toLocaleString('en-US')}</b>${prevTotalStock !== null ? ` (Δ ${stockDelta >= 0 ? '+' : ''}${stockDelta})` : ''}`,\n  `• Low Stock (&le;${lowStockThreshold}): <b>${lowStockVariants.length}</b> | Out of Stock: <b>${outOfStockVariants.length}</b>`,\n  ...(lowStockSummary ? [`• Low Options: ${escHtml(lowStockSummary)}`] : []),\n  ``,\n  `<b>⚡ Triggers:</b> ${escHtml(alertReasons.join(' | '))}`,\n  `🔗 <a href=\"${escHtml(productUrl)}\">Open Product on Naver</a> · Powered by <a href=\"https://api.kordatafeed.com\">KorDataFeed API</a>`,\n];\n\nreturn [\n  {\n    json: {\n      captured_at_utc: new Date().toISOString(),\n      product_id: productId,\n      store_name: storeName,\n      title,\n      product_url: productUrl,\n      channel_uid: detail.channel_uid || '',\n      category_id: detail.category_id || '',\n      list_price_krw: listPriceKrw,\n      sale_price_krw: salePriceKrw,\n      regular_coupon_krw: regularCouponKrw,\n      npay_total_expected_pts: totalExpectedPointsKrw,\n      npay_confirmed_pts: totalConfirmedPointsKrw,\n      npay_membership_pts: Number(npayTiers.membership ?? 0),\n      npay_plcc_card_pts: Number(npayTiers.plcc_card ?? 0),\n      net_effective_price_krw: netEffectivePriceKrw,\n      effective_total_subsidy_pct: effectiveTotalSubsidyPct,\n      prev_net_price_krw: prevNetPriceKrw,\n      net_price_delta_krw: netPriceDeltaKrw,\n      net_price_change_pct: netPriceChangePct,\n      total_stock: totalStock,\n      stock_delta: stockDelta,\n      variant_total_count: variantTotalCount,\n      variant_in_stock_count: variantInStockCount,\n      low_stock_variant_count: lowStockVariants.length,\n      out_of_stock_variant_count: outOfStockVariants.length,\n      low_stock_variants_summary: lowStockSummary,\n      out_of_stock_variants_summary: oosSummary,\n      should_alert: shouldAlert,\n      alert_reasons: alertReasons.join(' | '),\n      telegram_message: telegramLines.join('\\n'),\n    },\n  },\n];"
+      },
+      "id": "kdf-code-analyzer-0006",
+      "name": "Code - Compute Low Stock & Net Price Delta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        120
+      ],
+      "notes": "Computes low-stock & OOS variants, 7-tier NPay subsidy depth, cross-hour net price delta via workflow static data, and formats alert payloads."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-should-alert",
+              "leftValue": "={{ $json.should_alert }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "kdf-if-alert-0007",
+      "name": "IF - Alert Triggered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1660,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "captured_at_utc": "={{ $json.captured_at_utc }}",
+            "product_id": "={{ $json.product_id }}",
+            "store_name": "={{ $json.store_name }}",
+            "title": "={{ $json.title }}",
+            "list_price_krw": "={{ $json.list_price_krw }}",
+            "sale_price_krw": "={{ $json.sale_price_krw }}",
+            "regular_coupon_krw": "={{ $json.regular_coupon_krw }}",
+            "npay_total_expected_pts": "={{ $json.npay_total_expected_pts }}",
+            "net_effective_price_krw": "={{ $json.net_effective_price_krw }}",
+            "effective_total_subsidy_pct": "={{ $json.effective_total_subsidy_pct }}",
+            "net_price_delta_krw": "={{ $json.net_price_delta_krw }}",
+            "net_price_change_pct": "={{ $json.net_price_change_pct }}",
+            "total_stock": "={{ $json.total_stock }}",
+            "variant_in_stock_count": "={{ $json.variant_in_stock_count }}",
+            "variant_total_count": "={{ $json.variant_total_count }}",
+            "low_stock_variant_count": "={{ $json.low_stock_variant_count }}",
+            "out_of_stock_variant_count": "={{ $json.out_of_stock_variant_count }}",
+            "alert_reasons": "={{ $json.alert_reasons }}",
+            "low_stock_variants_summary": "={{ $json.low_stock_variants_summary }}",
+            "product_url": "={{ $json.product_url }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "id": "kdf-gsheets-append-0008",
+      "name": "Google Sheets - Append Alert Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1960,
+        -20
+      ],
+      "notes": "Tip: To log every hourly snapshot (not just alerts), connect this node directly to the Code node output."
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Monitor Config').first().json.telegram_chat_id }}",
+        "text": "={{ $json.telegram_message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "kdf-telegram-alert-0009",
+      "name": "Telegram Bot - Send Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1960,
+        200
+      ],
+      "notes": "Attach your Telegram Bot API credential and update telegram_chat_id in Monitor Config."
+    },
+    {
+      "parameters": {},
+      "id": "kdf-noop-ok-0010",
+      "name": "No Alert Needed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1960,
+        380
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (Hourly)": {
+      "main": [
+        [
+          {
+            "node": "Monitor Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monitor Config": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request 1 - Naver Detail (210+ SKU Stock)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request 1 - Naver Detail (210+ SKU Stock)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request 2 - Naver Benefits (7-Tier NPay)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request 2 - Naver Benefits (7-Tier NPay)": {
+      "main": [
+        [
+          {
+            "node": "Code - Compute Low Stock & Net Price Delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Compute Low Stock & Net Price Delta": {
+      "main": [
+        [
+          {
+            "node": "IF - Alert Triggered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Alert Triggered?": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Append Alert Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Bot - Send Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Alert Needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "kordatafeed-naver-shopping-template-v1"
+  },
+  "tags": [
+    {
+      "name": "Naver Shopping"
+    },
+    {
+      "name": "SmartStore"
+    },
+    {
+      "name": "Korea E-Commerce"
+    },
+    {
+      "name": "Price Monitoring"
+    },
+    {
+      "name": "KorDataFeed"
+    }
+  ]
+}
