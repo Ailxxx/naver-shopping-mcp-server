@@ -19,6 +19,7 @@ Connect **Cursor, Claude Desktop, Cline, n8n, Windsurf, VS Code Copilot, Claude 
 | **Self-Serve API & Portal** | **[https://api.kordatafeed.com](https://api.kordatafeed.com)** ([30 Free Trial Credits Dashboard](https://api.kordatafeed.com/app/)) |
 | **Remote MCP Endpoint (`streamable-http`)** | `https://api.kordatafeed.com/mcp` |
 | **Official MCP Registry ID** | [`io.github.Ailxxx/naver-shopping-mcp-server`](https://registry.modelcontextprotocol.io/v0/servers?search=naver-shopping-mcp-server) |
+| **Glama MCP Connector** | [glama.ai/mcp/connectors/io.github.Ailxxx/naver-shopping-mcp-server](https://glama.ai/mcp/connectors/io.github.Ailxxx/naver-shopping-mcp-server) |
 | **Glama MCP Directory** | [glama.ai/mcp/servers/@Ailxxx/naver-shopping-mcp-server](https://glama.ai/mcp/servers/@Ailxxx/naver-shopping-mcp-server) |
 | **Enterprise / Wholesale Direct** | Email **[`data@kordatafeed.com`](mailto:data@kordatafeed.com)** \| Telegram **[`@shopee_naver_api`](https://t.me/shopee_naver_api)** |
 
@@ -167,6 +168,14 @@ Add an **MCP Client Tool** node to your n8n AI Agent workflow and configure it w
 ```
 
 > In the n8n UI, create a **Header Auth** credential with Name `X-API-Key` and Value `kdf_live_YOUR_API_KEY` (or `Authorization` = `Bearer kdf_live_YOUR_API_KEY`), set Transport to **HTTP Streamable**, and point Endpoint URL to `https://api.kordatafeed.com/mcp`.
+
+#### Ready-to-Import n8n Workflow Template (Hourly 210+ SKU Stock & 7-Tier NPay Monitor)
+
+Want a zero-code scheduled automation without writing a single line of glue code? Import our official open-source n8n workflow JSON directly into any n8n v1.x instance:
+
+- **Workflow JSON**: [`examples/n8n/n8n_naver_sku_stock_npay_monitor.json`](./examples/n8n/n8n_naver_sku_stock_npay_monitor.json) ([Raw URL for Import from URL](https://raw.githubusercontent.com/Ailxxx/naver-shopping-mcp-server/main/examples/n8n/n8n_naver_sku_stock_npay_monitor.json))
+- **Pipeline**: `Schedule Trigger (Hourly)` → `POST /api/v1/naver/detail` (210+ option-level SKU stock + 1-hop `channel_uid`) → `POST /api/v1/naver/benefits` (7-tier NPay net effective price) → `Code` (low-stock / OOS & cross-hour net-price delta detection) → `IF` → **Google Sheets** log + **Telegram Bot** HTML alert.
+- **Setup**: In n8n, open **Workflows → `...` → Import from URL**, paste the Raw JSON URL above, replace `YOUR_KORDATAFEED_API_KEY` in the `Monitor Config` node (get 30 free trial credits at [https://api.kordatafeed.com](https://api.kordatafeed.com)), attach your Google Sheets & Telegram credentials, and activate! See full guide in [`examples/n8n/README.md`](./examples/n8n/README.md).
 
 ---
 
